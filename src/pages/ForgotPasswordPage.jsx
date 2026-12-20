@@ -1,4 +1,3 @@
-// 5. Reset password for an existing mock account
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -22,10 +21,8 @@ export default function ForgotPasswordPage() {
   function onSubmit(data) {
     setErrorMsg('');
     setSuccessMsg('');
-    const result = resetPassword({
-      email: data.email,
-      newPassword: data.newPassword,
-    });
+
+    const result = resetPassword(data.email, data.newPassword);
 
     if (!result.success) {
       setErrorMsg(result.message);
@@ -53,7 +50,7 @@ export default function ForgotPasswordPage() {
             placeholder="alex@example.com"
             {...register('email', {
               required: 'Email is required',
-              pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email address' },
+              validate: (value) => value.includes('@') || 'Enter a valid email address',
             })}
           />
           {errors.email && <span className="field-error">{errors.email.message}</span>}

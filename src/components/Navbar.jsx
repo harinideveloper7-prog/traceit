@@ -29,7 +29,7 @@ export default function Navbar() {
         <div className="nav-actions">
           {user ? (
             <>
-              <span className="nav-user">Hi, {user.name.split(' ')[0]}</span>
+              <span className="nav-user">Hi, {user.name}</span>
               <button onClick={handleLogout} className="btn btn-secondary">
                 Log Out
               </button>

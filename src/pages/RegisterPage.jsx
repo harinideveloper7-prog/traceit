@@ -4,8 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
 
 export default function RegisterPage() {
-  // Rename AuthContext's register to registerUser so it doesn't clash with useForm's register
-  const { register: registerUser } = useAuth();
+  const { registerUser } = useAuth();
   const navigate = useNavigate();
   const [authError, setAuthError] = useState('');
 
@@ -18,10 +17,12 @@ export default function RegisterPage() {
   function onSubmit(data) {
     setAuthError('');
     const result = registerUser(data);
+
     if (!result.success) {
       setAuthError(result.message);
       return;
     }
+
     navigate('/');
   }
 
@@ -55,7 +56,7 @@ export default function RegisterPage() {
             placeholder="alex@example.com"
             {...register('email', {
               required: 'Email is required',
-              pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email address' },
+              validate: (value) => value.includes('@') || 'Enter a valid email address',
             })}
           />
           {errors.email && <span className="field-error">{errors.email.message}</span>}

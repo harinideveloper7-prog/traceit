@@ -17,10 +17,12 @@ export default function LoginPage() {
   function onSubmit(data) {
     setAuthError('');
     const result = login(data);
+
     if (!result.success) {
       setAuthError(result.message);
       return;
     }
+
     navigate('/');
   }
 
@@ -40,19 +42,19 @@ export default function LoginPage() {
             placeholder="alex@example.com"
             {...register('email', {
               required: 'Email is required',
-              pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email address' },
+              validate: (value) => value.includes('@') || 'Enter a valid email address',
             })}
           />
           {errors.email && <span className="field-error">{errors.email.message}</span>}
         </div>
 
         <div className="form-field">
-        <div className="label-row">
-          <label htmlFor="password">Password</label>
-          <Link to="/forgot-password" className="link-primary">
-             Forgot password?
-          </Link>
-         </div>
+          <div className="label-row">
+            <label htmlFor="password">Password</label>
+            <Link to="/forgot-password" className="link-primary">
+              Forgot password?
+            </Link>
+          </div>
           <input
             id="password"
             type="password"

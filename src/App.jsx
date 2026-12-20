@@ -3,7 +3,7 @@ import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import DiscoverPage from './pages/DiscoverPage';
 import ReportItemPage from './pages/ReportItemPage';
 import ItemDetailsPage from './pages/ItemDetailsPage';
@@ -58,4 +58,3 @@ export default function App() {
     </div>
   );
 }
-

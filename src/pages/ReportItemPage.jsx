@@ -11,6 +11,8 @@ export default function ReportItemPage() {
   const { addReport } = useReports();
   const [createdItem, setCreatedItem] = useState(null);
 
+  const today = new Date().toISOString().slice(0, 10);
+
   const {
     register,
     handleSubmit,
@@ -20,7 +22,7 @@ export default function ReportItemPage() {
     defaultValues: {
       type: 'lost',
       category: 'Electronics',
-      date: new Date().toISOString().split('T')[0],
+      date: today,
     },
   });
 
@@ -32,7 +34,7 @@ export default function ReportItemPage() {
       type: 'lost',
       category: 'Electronics',
       location: '',
-      date: new Date().toISOString().split('T')[0],
+      date: today,
       description: '',
       image: '',
     });

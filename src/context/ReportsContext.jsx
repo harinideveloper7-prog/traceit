@@ -3,52 +3,68 @@ import { useFetchItems } from '../hooks/useFetchItems';
 
 const ReportsContext = createContext(null);
 
+const DEFAULT_IMAGE =
+  'https://images.unsplash.com/photo-1586769852044-692d6e3703f0?w=600&auto=format&fit=crop';
+
 function reportsReducer(state, action) {
-  switch (action.type) {
-    case 'INIT_ITEMS': {
-      // Keep any user-created items already in state and append API items without duplicates
-      const existingIds = new Set(state.map((item) => item.id));
-      const newOnes = action.payload.filter((item) => !existingIds.has(item.id));
-      return [...state, ...newOnes];
-    }
+  if (action.type === 'SET_ITEMS') {
+    const newItems = action.payload.filter((newItem) => {
+      const alreadyExists = state.some((oldItem) => oldItem.id === newItem.id);
+      return !alreadyExists;
+    });
+    return [...state, ...newItems];
+  }
 
-    case 'ADD_REPORT':
-      return [action.payload, ...state];
+  if (action.type === 'ADD_REPORT') {
+    return [action.payload, ...state];
+  }
 
-    case 'SUBMIT_CLAIM': {
-      const { itemId, claim } = action.payload;
-      return state.map((item) =>
-        item.id === itemId
-          ? { ...item, claims: [claim, ...item.claims] }
-          : item
-      );
-    }
+  if (action.type === 'SUBMIT_CLAIM') {
+    const itemId = action.payload.itemId;
+    const newClaim = action.payload.claim;
 
-    case 'UPDATE_CLAIM_STATUS': {
-      const { itemId, claimId, decision } = action.payload;
-      return state.map((item) => {
-        if (item.id !== itemId) return item;
-
-        const updatedClaims = item.claims.map((claim) => {
-          if (claim.id === claimId) return { ...claim, status: decision };
-          // If one claim is accepted, auto-reject other pending claims on the same item
-          if (decision === 'accepted' && claim.status === 'pending') {
-            return { ...claim, status: 'rejected' };
-          }
-          return claim;
-        });
-
+    return state.map((item) => {
+      if (item.id === itemId) {
         return {
           ...item,
-          status: decision === 'accepted' ? 'claimed' : item.status,
-          claims: updatedClaims,
+          claims: [newClaim, ...item.claims],
         };
-      });
-    }
-
-    default:
-      return state;
+      }
+      return item;
+    });
   }
+
+  if (action.type === 'UPDATE_CLAIM_STATUS') {
+    const itemId = action.payload.itemId;
+    const claimId = action.payload.claimId;
+    const decision = action.payload.decision;
+
+    return state.map((item) => {
+      if (item.id !== itemId) {
+        return item;
+      }
+
+      const updatedClaims = item.claims.map((claim) => {
+        if (claim.id === claimId) {
+          return { ...claim, status: decision };
+        }
+        if (decision === 'accepted' && claim.status === 'pending') {
+          return { ...claim, status: 'rejected' };
+        }
+        return claim;
+      });
+
+      const updatedStatus = decision === 'accepted' ? 'claimed' : item.status;
+
+      return {
+        ...item,
+        status: updatedStatus,
+        claims: updatedClaims,
+      };
+    });
+  }
+
+  return state;
 }
 
 export function ReportsProvider({ children }) {
@@ -57,41 +73,57 @@ export function ReportsProvider({ children }) {
 
   useEffect(() => {
     if (fetchedItems.length > 0) {
-      dispatch({ type: 'INIT_ITEMS', payload: fetchedItems });
+      dispatch({ type: 'SET_ITEMS', payload: fetchedItems });
     }
   }, [fetchedItems]);
 
   function addReport(reportData, user) {
+    let imageUrl = DEFAULT_IMAGE;
+    if (reportData.image && reportData.image.trim() !== '') {
+      imageUrl = reportData.image.trim();
+    }
+
     const newReport = {
-      id: `report-${crypto.randomUUID()}`,
-      ...reportData,
-      image:
-        reportData.image?.trim() ||
-        'https://images.unsplash.com/photo-1586769852044-692d6e3703f0?w=600&auto=format&fit=crop',
+      id: 'report-' + Date.now(),
+      title: reportData.title,
+      type: reportData.type,
+      category: reportData.category,
+      location: reportData.location,
+      date: reportData.date,
+      description: reportData.description,
+      image: imageUrl,
       status: 'open',
       ownerId: user.id,
       ownerName: user.name,
       claims: [],
     };
+
     dispatch({ type: 'ADD_REPORT', payload: newReport });
     return newReport;
   }
 
   function submitClaim(itemId, message, user) {
-    const claim = {
-      id: `claim-${crypto.randomUUID()}`,
+    const newClaim = {
+      id: 'claim-' + Date.now(),
       claimantId: user.id,
       claimantName: user.name,
       claimantEmail: user.email,
-      message,
+      message: message,
       status: 'pending',
-      createdAt: new Date().toISOString().split('T')[0],
+      createdAt: new Date().toLocaleDateString(),
     };
-    dispatch({ type: 'SUBMIT_CLAIM', payload: { itemId, claim } });
+
+    dispatch({
+      type: 'SUBMIT_CLAIM',
+      payload: { itemId: itemId, claim: newClaim },
+    });
   }
 
   function updateClaimStatus(itemId, claimId, decision) {
-    dispatch({ type: 'UPDATE_CLAIM_STATUS', payload: { itemId, claimId, decision } });
+    dispatch({
+      type: 'UPDATE_CLAIM_STATUS',
+      payload: { itemId: itemId, claimId: claimId, decision: decision },
+    });
   }
 
   return (

@@ -8,13 +8,17 @@ export default function MyReportsPage() {
   const { items, updateClaimStatus } = useReports();
 
   const myReports = items.filter((item) => item.ownerId === user.id);
-
   const openCount = myReports.filter((item) => item.status === 'open').length;
   const claimedCount = myReports.filter((item) => item.status === 'claimed').length;
-  const pendingClaimsCount = myReports.reduce(
-    (sum, item) => sum + item.claims.filter((c) => c.status === 'pending').length,
-    0
-  );
+
+  let pendingClaimsCount = 0;
+  myReports.forEach((item) => {
+    item.claims.forEach((claim) => {
+      if (claim.status === 'pending') {
+        pendingClaimsCount = pendingClaimsCount + 1;
+      }
+    });
+  });
 
   return (
     <section>

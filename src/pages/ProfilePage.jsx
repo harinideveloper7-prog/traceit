@@ -38,10 +38,12 @@ export default function ProfilePage() {
     setSavedMessage('Profile updated successfully!');
   }
 
+  const firstLetter = user.name ? user.name[0].toUpperCase() : 'U';
+
   return (
     <section className="form-card">
       <div className="profile-header">
-        <div className="avatar-circle">{user.name?.charAt(0).toUpperCase() || 'U'}</div>
+        <div className="avatar-circle">{firstLetter}</div>
         <div>
           <h1>{user.name}</h1>
           <p className="muted">{user.email}</p>
@@ -97,7 +99,7 @@ export default function ProfilePage() {
               type="email"
               {...register('email', {
                 required: 'Email is required',
-                pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email address' },
+                validate: (value) => value.includes('@') || 'Enter a valid email address',
               })}
             />
             {errors.email && <span className="field-error">{errors.email.message}</span>}

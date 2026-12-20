@@ -13,16 +13,25 @@ export default function DiscoverPage() {
 
   const filteredItems = items.filter((item) => {
     const query = search.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      item.title.toLowerCase().includes(query) ||
-      item.location.toLowerCase().includes(query) ||
-      item.description.toLowerCase().includes(query);
 
-    const matchesCategory = category === 'All' || item.category === category;
-    const matchesType = typeFilter === 'all' || item.type === typeFilter;
+    if (query !== '') {
+      const inTitle = item.title.toLowerCase().includes(query);
+      const inLocation = item.location.toLowerCase().includes(query);
+      const inDescription = item.description.toLowerCase().includes(query);
+      if (!inTitle && !inLocation && !inDescription) {
+        return false;
+      }
+    }
 
-    return matchesSearch && matchesCategory && matchesType;
+    if (category !== 'All' && item.category !== category) {
+      return false;
+    }
+
+    if (typeFilter !== 'all' && item.type !== typeFilter) {
+      return false;
+    }
+
+    return true;
   });
 
   function resetFilters() {

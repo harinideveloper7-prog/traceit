@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useReports } from '../context/ReportsContext';
 import StatusBadge from '../components/StatusBadge';
+
 export default function ItemDetailsPage() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -35,6 +36,7 @@ export default function ItemDetailsPage() {
 
   function handleClaimSubmit(e) {
     e.preventDefault();
+
     if (claimMessage.trim().length < 10) {
       setFormError('Please provide at least 10 characters explaining how you can identify this item.');
       return;
@@ -46,6 +48,73 @@ export default function ItemDetailsPage() {
     setClaimSuccess(true);
   }
 
+  function renderClaimSection() {
+    if (item.status === 'claimed') {
+      return <p className="muted">This item has already been claimed and resolved.</p>;
+    }
+
+    if (item.type !== 'found') {
+      return (
+        <p className="muted">
+          This is a <strong>Lost</strong> item report. Claim requests can only be submitted for{' '}
+          <strong>Found</strong> items.
+        </p>
+      );
+    }
+
+    if (!user) {
+      return (
+        <div className="claim-notice">
+          <p className="muted">You need to be logged in to submit a claim request.</p>
+          <Link to="/login" className="btn btn-primary">
+            Log In to Claim
+          </Link>
+        </div>
+      );
+    }
+
+    if (isOwner) {
+      return (
+        <div className="claim-notice">
+          <p className="muted">
+            You reported this item, so you cannot submit a claim on your own report.
+          </p>
+          <Link to="/my-reports" className="btn btn-secondary">
+            Manage in My Reports
+          </Link>
+        </div>
+      );
+    }
+
+    if (alreadyClaimedByUser) {
+      return <p className="muted">You have already submitted a claim request for this item.</p>;
+    }
+
+    return (
+      <form onSubmit={handleClaimSubmit} className="form-stack">
+        <p className="muted">
+          Describe unique details (serial number, stickers, contents) to verify ownership.
+        </p>
+
+        <div className="form-field">
+          <label htmlFor="claimMessage">Proof of Ownership</label>
+          <textarea
+            id="claimMessage"
+            rows="4"
+            placeholder="Describe identifying details..."
+            value={claimMessage}
+            onChange={(e) => setClaimMessage(e.target.value)}
+          />
+          {formError && <span className="field-error">{formError}</span>}
+        </div>
+
+        <button type="submit" className="btn btn-primary">
+          Submit Claim Request
+        </button>
+      </form>
+    );
+  }
+
   return (
     <section>
       <Link to="/" className="back-link">
@@ -53,7 +122,6 @@ export default function ItemDetailsPage() {
       </Link>
 
       <div className="details-layout">
-        {/* Left column: Full item details */}
         <article className="details-card">
           <div className="details-image-wrap">
             <img src={item.image} alt={item.title} />
@@ -87,7 +155,6 @@ export default function ItemDetailsPage() {
           </dl>
         </article>
 
-        {/* Right column: Claim Request panel */}
         <aside className="details-card claim-panel">
           <h2>Claim Request</h2>
 
@@ -97,54 +164,7 @@ export default function ItemDetailsPage() {
             </div>
           )}
 
-          {item.status === 'claimed' ? (
-            <p className="muted">This item has already been claimed and resolved.</p>
-          ) : item.type !== 'found' ? (
-            <p className="muted">
-              This is a <strong>Lost</strong> item report. Claim requests can only be submitted for{' '}
-              <strong>Found</strong> items.
-            </p>
-          ) : !user ? (
-            <div className="claim-notice">
-              <p className="muted">You need to be logged in to submit a claim request.</p>
-              <Link to="/login" className="btn btn-primary">
-                Log In to Claim
-              </Link>
-            </div>
-          ) : isOwner ? (
-            <div className="claim-notice">
-              <p className="muted">
-                You reported this item, so you cannot submit a claim on your own report.
-              </p>
-              <Link to="/my-reports" className="btn btn-secondary">
-                Manage in My Reports
-              </Link>
-            </div>
-          ) : alreadyClaimedByUser ? (
-            <p className="muted">You have already submitted a claim request for this item.</p>
-          ) : (
-            <form onSubmit={handleClaimSubmit} className="form-stack">
-              <p className="muted">
-                Describe unique details (serial number, stickers, contents) to verify ownership.
-              </p>
-
-              <div className="form-field">
-                <label htmlFor="claimMessage">Proof of Ownership</label>
-                <textarea
-                  id="claimMessage"
-                  rows="4"
-                  placeholder="Describe identifying details..."
-                  value={claimMessage}
-                  onChange={(e) => setClaimMessage(e.target.value)}
-                />
-                {formError && <span className="field-error">{formError}</span>}
-              </div>
-
-              <button type="submit" className="btn btn-primary">
-                Submit Claim Request
-              </button>
-            </form>
-          )}
+          {renderClaimSection()}
         </aside>
       </div>
     </section>
